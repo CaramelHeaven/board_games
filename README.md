@@ -96,9 +96,8 @@ npm run check          # every gate above except e2e, in CI order
 CI runs lint → typecheck → test → build, and all four must pass to deploy.
 End-to-end tests are local only (`npx playwright install chromium` once).
 
-Git hooks (simple-git-hooks + lint-staged): **pre-commit** formats and lints
-the staged files, **pre-push** runs typecheck and the unit tests.
-`SKIP_SIMPLE_GIT_HOOKS=1` skips them in an emergency.
+Git hook (simple-git-hooks + lint-staged): **pre-commit** formats and lints
+the staged files. `SKIP_SIMPLE_GIT_HOOKS=1` skips it in an emergency.
 
 Requires Node 24.
 

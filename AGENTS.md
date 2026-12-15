@@ -30,7 +30,8 @@ CI runs lint → typecheck → test → build. All four must pass to deploy. Do 
 edit `.github/` without being asked.
 
 Git hooks are installed by `npm install` (`prepare`): pre-commit runs
-lint-staged, pre-push runs typecheck and the unit tests.
+lint-staged. There is deliberately no pre-push hook: pushes happen from
+environments where npm is not on PATH, and CI runs the same gates anyway.
 
 ### Check on a clean tree before you push
 
