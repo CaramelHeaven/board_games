@@ -1,5 +1,3 @@
-"use client";
-
 import { useLocale } from "@/i18n/LocaleProvider";
 import { LOCALE_LABELS, LOCALES } from "@/i18n/types";
 

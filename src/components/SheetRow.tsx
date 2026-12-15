@@ -1,6 +1,3 @@
-"use client";
-
-import type { CSSProperties } from "react";
 import { RuleToken } from "@/components/RuleToken";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { sanitizeNumericInput } from "@/scoring/fields";
@@ -38,9 +35,7 @@ export function SheetRow({
   return (
     <div
       className={`sheet-row${owner ? " sheet-row-expansion" : ""}`}
-      style={
-        owner ? ({ "--accent": owner.accent } as CSSProperties) : undefined
-      }
+      style={owner ? { "--accent": owner.accent } : undefined}
     >
       <RuleToken field={field} rule={rule} />
       <span className="sheet-label">{label}</span>
@@ -60,7 +55,7 @@ export function SheetRow({
                   checked={value === true}
                   aria-label={cellLabel}
                   onChange={(event) =>
-                    onChange(playerIndex, field.id, event.target.checked)
+                    onChange(playerIndex, field.id, event.currentTarget.checked)
                   }
                 />
               </label>
@@ -75,13 +70,24 @@ export function SheetRow({
               className="sheet-input"
               aria-label={cellLabel}
               value={typeof value === "string" ? value : ""}
-              onChange={(event) =>
-                onChange(
-                  playerIndex,
-                  field.id,
-                  sanitizeNumericInput(event.target.value),
-                )
-              }
+              /*
+               * `onInput`, not `onChange`: Preact does not alias one to the
+               * other the way React does, and the native change event fires
+               * only on blur — the totals would stop following the typing.
+               */
+              onInput={(event) => {
+                const input = event.currentTarget;
+                const clean = sanitizeNumericInput(input.value);
+                /*
+                 * Preact does not force a controlled input back to its state:
+                 * when "12" + "a" sanitises to the "12" already stored, nothing
+                 * re-renders and the "a" would stay visible. Put it back here.
+                 */
+                if (input.value !== clean) {
+                  input.value = clean;
+                }
+                onChange(playerIndex, field.id, clean);
+              }}
             />
           );
         })}

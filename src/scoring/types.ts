@@ -1,7 +1,7 @@
 import type { GameId } from "@/data/games";
 import type { Translated } from "@/i18n/types";
 
-export type FieldInputKind = "number" | "checkbox";
+type FieldInputKind = "number" | "checkbox";
 
 /*
  * The `Id` parameter is what keeps the field ids from decaying into bare

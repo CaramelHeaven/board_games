@@ -1,10 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
-
 # board_games
 
 Final-scoring sheets for heavy euro board games. One static page, no backend,
@@ -14,41 +7,43 @@ Write comments, commits and docs in **English**. The only Russian in this repo
 is product content: `ru:` values inside `Translated` records. Never translate
 those.
 
+Stack: Vite + Preact + TypeScript, prerendered to static HTML at build time
+and hydrated in the browser. It was Next.js + React until the 2026-12 revision;
+it moved because one static page was shipping 264 KB of framework JS.
+
 ## Commands
 
 ```bash
-npm run dev            # http://localhost:3000/board_games/  (basePath, not /)
-npm run lint
-npm run typecheck      # next typegen && tsc --noEmit; next build does NOT run eslint
-npm test               # vitest run
-npm run test:watch
+npm run dev            # http://localhost:5173/board_games/  (base, not /)
+npm run lint           # eslint (strictTypeChecked, hooks, jsx-a11y) + stylelint
+npm run typecheck      # tsc --noEmit
+npm test               # vitest: *.test.ts in node, *.test.tsx in happy-dom
+npm run test:coverage  # thresholds in vite.config.ts; do not lower them
+npm run test:e2e       # builds, then Playwright + axe (local only, not in CI)
+npm run knip           # unused files / exports / dependencies
 npm run format         # prettier --write .
-npm run format:check
-npm run build          # static export into out/
+npm run build          # prerendered static site into out/
+npm run check          # format:check, lint, typecheck, knip, test, build
 ```
 
-CI runs lint → typecheck → test → build. All four must pass to deploy.
+CI runs lint → typecheck → test → build. All four must pass to deploy. Do not
+edit `.github/` without being asked.
+
+Git hooks are installed by `npm install` (`prepare`): pre-commit runs
+lint-staged, pre-push runs typecheck and the unit tests.
 
 ### Check on a clean tree before you push
 
-Your working tree carries generated files that CI does not have. Passing here
-is not the same as passing there. Wipe them and run the gates again:
+Generated files can hide a problem CI will hit. Wipe them and run the gates:
 
 ```bash
-rm -rf .next out && rm -f next-env.d.ts
+rm -rf out coverage node_modules/.vite
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-This is not hypothetical: `typecheck` runs before `build`, and the types for
-image imports used to come only from the gitignored `next-env.d.ts` — which
-exists locally after the first `npm run dev` and never exists on a fresh clone.
-CI failed with 122 `TS2307: Cannot find module '@/assets/…'` while the same
-command was green locally.
-
-`types/assets.d.ts` is the fix and is committed: image imports take their type
-from it rather than from `next-env.d.ts`. Do not delete it. `npm run typecheck`
-also runs `next typegen` first, so the route types exist even when `.next` has
-just been wiped.
+`types/assets.d.ts` gives every image import its `{ src, width, height }` type;
+the image-dimensions plugin in `vite.config.ts` produces that shape. Keep the
+two in step.
 
 ## Where things live
 
@@ -60,11 +55,15 @@ just been wiped.
 | Rulebook wording and art in a token dialog | `src/scoring/rules/<id>.ts`          |
 | A new kind of scoring maths                | `src/scoring/fields.ts`              |
 | Which expansions are on, and persistence   | `src/scoring/expansions.ts`          |
+| The page itself                            | `src/app/App.tsx`                    |
+| Entry, hydration, prerender, `<head>`      | `src/main.tsx`                       |
+| Build, image plugin, test projects         | `vite.config.ts`                     |
 | How the sheet is assembled                 | `src/components/ScoringPanel.tsx`    |
 | One sheet row: token, label, input cells   | `src/components/SheetRow.tsx`        |
 | The expansion chips above the sheet        | `src/components/ExpansionChips.tsx`  |
 | Sheet state: active rows, totals, winner   | `src/components/useScoreSheet.ts`    |
 | The token and its rules dialog             | `src/components/RuleToken.tsx`       |
+| Reading localStorage-backed state          | `src/components/useExternalStore.ts` |
 | Any interface string                       | `src/i18n/ui.ts` (all three locales) |
 | The ru/zh word for a game term             | `CLAUDE.md` → Terminology glossary   |
 | A visual style                             | `src/app/styles/<section>.css`       |
@@ -77,15 +76,28 @@ depends on. Edit the section file, not the index.
 ## Architecture — do not renegotiate this
 
 `src/scoring/` is the core: plain data and pure functions. `src/components/`
-is the UI. The core never imports React and never imports from `components/`
+is the UI. The core never imports Preact and never imports from `components/`
 or `app/`. Keep it that way — it is why the maths is testable.
 
 Hard rules:
 
-- **Do not add new top-level folders or layers.** The five that exist —
+- **Do not add new folders or layers under `src/`.** The five that exist —
   `app`, `components`, `data`, `i18n`, `scoring` — are the whole architecture.
-- **Do not add runtime dependencies.** React is the only one; `dependencies`
-  in `package.json` stays at three entries. Dev dependencies are fine.
+  Outside `src/`, `e2e/` holds the Playwright specs and `types/` the ambient
+  declarations.
+- **Do not add runtime dependencies.** `preact` is the only one and
+  `dependencies` stays at that single entry. Dev dependencies are fine.
+- **Preact is not React.** Three differences already bit this codebase:
+  - `onChange` on a text input is the native change event and fires on blur.
+    Use `onInput`.
+  - A controlled input is not forced back to its state. If the handler
+    rewrites the value (sanitising), write it back to the element too — see
+    `SheetRow`.
+  - `preact/compat`'s `useSyncExternalStore` ignores the server snapshot, which
+    breaks hydration of the prerendered page. Use `useExternalStore`.
+- **The prerendered markup must equal the first client render.** Anything read
+  from the browser (localStorage, navigator) goes through `useExternalStore`
+  with a server snapshot; never read it during render.
 - **Build fields from the factories** in `src/scoring/fields.ts`. Do not write
   a `score()` by hand — if no factory fits, add a factory.
 - **Do not invent rulebook text.** It is quoted from the official English
@@ -111,8 +123,12 @@ field ids between a base game and its expansions, a missing locale on any label
 or rule, a malformed accent colour, an impossible player range. A failure there
 is a data mistake; the message names the game and the id.
 
-**ESLint catches** an import of React or of the UI layer from `src/scoring/` or
-`src/data/`.
+**ESLint catches** an import of Preact/React or of the UI layer from
+`src/scoring/` or `src/data/`.
+
+**`src/scoring/all-games.test.ts` catches** behaviour every game must share in
+every expansion setup: an empty sheet scores zero, any input yields a whole
+number, a total does not depend on column order. A new game gets these for free.
 
 Rules are registered as an optional map on purpose: a game may ship without
 dressed rules, and the token then falls back to its letter.
@@ -135,6 +151,20 @@ really scores a majority — a field that can be computed from one column must b
 1. Box art into `src/assets/games/<id>.<ext>`, entry into `src/data/games.ts`.
 2. `src/scoring/games/<id>.ts` exporting a `GameScoringDefinition`.
 3. Register it in `src/scoring/registry.ts` — `tsc` will demand this.
-4. `npm test` — the integrity test checks the rest.
+4. `npm test` — the integrity and all-games tests check the rest.
+5. If it adds a new kind of maths, a component test in
+   `src/components/ScoringPanel.test.tsx` and an e2e case in
+   `e2e/scoring.spec.ts` are expected.
+
+## Tests
+
+- Core logic (`src/scoring/`, `src/i18n/`): `*.test.ts`, node environment.
+- Components: `*.test.tsx` beside the component, happy-dom, Testing Library.
+  Render through `renderWithLocale` from `src/test-utils.tsx`.
+  `src/test-setup.ts` resets every module-level store after each test, as a
+  page reload would. A new store needs a `reset…ForTests` export and a line
+  there.
+- E2E: `e2e/*.spec.ts`, against `vite preview` of the real build. The fixture
+  in `e2e/fixtures.ts` fails any test that logs a console error.
 
 Rules text and icons are a separate pass. See `CLAUDE.md`.

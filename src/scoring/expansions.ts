@@ -1,9 +1,9 @@
 /**
  * The composition of the game — which expansions are on the table. It is
- * external state (localStorage), so it is read through useSyncExternalStore,
- * just like the language in `src/i18n/LocaleProvider.tsx`: the server
- * snapshot is always empty, the client one is whatever was saved. That way
- * React sorts hydration out itself, without setState in an effect.
+ * external state (localStorage), so the UI reads it through
+ * `useExternalStore` (src/components/), just like the language in
+ * `src/i18n/LocaleProvider.tsx`: the server snapshot is always empty, the
+ * client one is whatever was saved, and hydration sees the server one.
  *
  * What is stored is the composition itself, not "is the block open":
  * openness follows from the composition, the reverse does not.
@@ -20,9 +20,9 @@ const EMPTY: readonly string[] = Object.freeze([]);
 const listeners = new Set<() => void>();
 
 /**
- * The cache is mandatory, not there for speed: useSyncExternalStore compares
- * snapshots by reference and will go into an endless re-render if every call
- * returns a new array.
+ * The cache is mandatory, not there for speed: the UI compares snapshots by
+ * reference, and a fresh array on every call re-renders the sheet and
+ * invalidates every memo that depends on the setup.
  */
 const cache = new Map<string, readonly string[]>();
 
@@ -106,4 +106,10 @@ export function toggleExpansion(
   }
 
   listeners.forEach((listener) => listener());
+}
+
+/** Test hook: forget the cache, as a page reload would. */
+export function resetExpansionsForTests(): void {
+  cache.clear();
+  listeners.clear();
 }

@@ -1,13 +1,28 @@
-/// <reference types="next/image-types/global" />
-
 /*
- * Static image imports (`.webp`, `.jpg`, `.png`) get their `StaticImageData`
- * type from Next. Next normally supplies it through the generated
- * `next-env.d.ts`, but that file is gitignored and only appears after
- * `next dev` or `next build` has run — so on a fresh clone `tsc --noEmit`
- * failed with 122 "Cannot find module '@/assets/…'" errors before the build
- * step ever ran. CI hit exactly that.
+ * Static image imports. `vite.config.ts` (the image-dimensions plugin) turns
+ * every bare `.webp`/`.jpg`/`.png` import into this shape, so a cover or a
+ * rulebook crop can be laid out at its real size before it has loaded.
  *
- * This file is committed and Next never rewrites it, so the type check stands
- * on its own no matter what has or has not been generated yet.
+ * Declared globally because this file is the only place that can name it for
+ * both the module declarations below and the code that consumes them.
  */
+type ImageAsset = {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+};
+
+declare module "*.webp" {
+  const image: ImageAsset;
+  export default image;
+}
+
+declare module "*.jpg" {
+  const image: ImageAsset;
+  export default image;
+}
+
+declare module "*.png" {
+  const image: ImageAsset;
+  export default image;
+}

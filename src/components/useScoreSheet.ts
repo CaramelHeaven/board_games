@@ -1,6 +1,5 @@
-"use client";
-
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useMemo, useState } from "preact/hooks";
+import { useExternalStore } from "@/components/useExternalStore";
 import type { Game, GameId } from "@/data/games";
 import {
   getServerSnapshot,
@@ -49,7 +48,7 @@ export function useScoreSheet(game: Game) {
   const playerCount = definition.maxPlayers;
   const expansions = definition.expansions;
 
-  const enabled = useSyncExternalStore(
+  const enabled = useExternalStore(
     subscribe,
     () => getSnapshot(game.id),
     getServerSnapshot,
@@ -59,7 +58,9 @@ export function useScoreSheet(game: Game) {
     () => savedScores.get(game.id) ?? createInitialState(playerCount, game.id),
   );
 
-  useEffect(() => {
+  // Layout, not passive: Preact defers passive effects to the next frame, and
+  // a cover clicked within that frame would unmount the panel first.
+  useLayoutEffect(() => {
     savedScores.set(game.id, scores);
   }, [game.id, scores]);
 
@@ -151,4 +152,9 @@ export function useScoreSheet(game: Game) {
     winners,
     updateValue,
   };
+}
+
+/** Test hook: forget every sheet, as a page reload would. */
+export function resetSavedScoresForTests(): void {
+  savedScores.clear();
 }

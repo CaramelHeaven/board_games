@@ -1,6 +1,4 @@
-"use client";
-
-import type { CSSProperties } from "react";
+import type { CSSProperties } from "preact";
 import { useLocale } from "@/i18n/LocaleProvider";
 import type { GameId } from "@/data/games";
 import { toggleExpansion } from "@/scoring/expansions";

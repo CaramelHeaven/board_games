@@ -1,13 +1,6 @@
-"use client";
-
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-} from "react";
+import { createContext, type ComponentChildren } from "preact";
+import { useCallback, useContext, useEffect, useMemo } from "preact/hooks";
+import { useExternalStore } from "@/components/useExternalStore";
 import {
   DEFAULT_LOCALE,
   isLocale,
@@ -22,9 +15,9 @@ const STORAGE_KEY = "board-games:locale";
 
 /**
  * The chosen language is external state (localStorage), so it is read
- * through useSyncExternalStore: the server snapshot is always the default
- * language, the client one is whatever was saved. That way React sorts
- * hydration out itself, without setState in an effect.
+ * through useExternalStore: the server snapshot is always the default
+ * language, the client one is whatever was saved. Hydration sees the
+ * prerendered default, and the saved language is applied before first paint.
  */
 const listeners = new Set<() => void>();
 let cached: Locale | null = null;
@@ -42,7 +35,10 @@ function subscribe(onChange: () => void): () => void {
  * reader who changes their system language is followed rather than overruled.
  */
 function detectLocale(): Locale {
-  const tags = navigator.languages ?? [navigator.language];
+  // Some embedded browsers report an empty list rather than none at all.
+  const tags = navigator.languages.length
+    ? navigator.languages
+    : [navigator.language];
   return matchLocale(tags) ?? DEFAULT_LOCALE;
 }
 
@@ -85,22 +81,12 @@ type LocaleContextValue = {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const locale = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+export function LocaleProvider({ children }: { children: ComponentChildren }) {
+  const locale = useExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
     document.documentElement.lang = LOCALE_HTML_LANG[locale];
 
-    /*
-     * Known limitation, not introduced here: on the hydration pass Next
-     * commits the <title> from the metadata export after this assignment, so
-     * the tab keeps the prerendered language until the reader switches
-     * language by hand. Every switch after that updates it correctly.
-     */
     document.title = ui.siteTitle[locale];
   }, [locale]);
 
@@ -130,4 +116,10 @@ export function useLocale(): LocaleContextValue {
     throw new Error("useLocale called outside LocaleProvider");
   }
   return context;
+}
+
+/** Test hook: forget the resolved language, as a page reload would. */
+export function resetLocaleForTests(): void {
+  cached = null;
+  listeners.clear();
 }

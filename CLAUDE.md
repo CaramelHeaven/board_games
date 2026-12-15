@@ -31,28 +31,28 @@ drift this exists to prevent was real: `tile` had been rendered жетон, пл
 and тайл — twice within a single game — and "victory point" had four competing
 Chinese forms, two of them in one sentence.
 
-| EN                            | RU            | ZH     |
-| ----------------------------- | ------------- | ------ |
-| tile                          | тайл          | 板块   |
-| token                         | жетон         | 标记   |
-| marker                        | маркер        | 标记   |
-| card                          | карта         | 卡     |
-| disc                          | диск          | 圆片   |
-| worker                        | рабочий       | 工人   |
-| resource                      | ресурс        | 资源   |
-| trading post                  | торговый пост | 贸易站 |
-| harbour                       | гавань        | 港口   |
+| EN                            | RU               | ZH     |
+| ----------------------------- | ---------------- | ------ |
+| tile                          | тайл             | 板块   |
+| token                         | жетон            | 标记   |
+| marker                        | маркер           | 标记   |
+| card                          | карта            | 卡     |
+| disc                          | диск             | 圆片   |
+| worker                        | рабочий          | 工人   |
+| resource                      | ресурс           | 资源   |
+| trading post                  | торговый пост    | 贸易站 |
+| harbour                       | гавань           | 港口   |
 | harbourmaster                 | начальник гавани | 港务长 |
-| storehouse                    | склад         | 仓库   |
-| quest                         | задание       | 任务   |
-| snow                          | снег          | 雪     |
-| round                         | раунд         | 回合   |
-| score track                   | трек очков    | 计分轨 |
-| set (of different pieces)     | набор         | 套组   |
-| player board                  | планшет       | 玩家板 |
-| main board                    | общее поле    | 主图板 |
-| victory point — in a label    | ПО            | 得分   |
-| victory point — in rules text | победное очко | 分     |
+| storehouse                    | склад            | 仓库   |
+| quest                         | задание          | 任务   |
+| snow                          | снег             | 雪     |
+| round                         | раунд            | 回合   |
+| score track                   | трек очков       | 计分轨 |
+| set (of different pieces)     | набор            | 套组   |
+| player board                  | планшет          | 玩家板 |
+| main board                    | общее поле       | 主图板 |
+| victory point — in a label    | ПО               | 得分   |
+| victory point — in rules text | победное очко    | 分     |
 
 A game's own named currency is not folded into the table. Clan Points in The
 White Castle stay `очко клана` / `家族分`, Argentine pesos stay `песо` / `比索`,
@@ -73,7 +73,7 @@ Chinese specifics, so they are not rediscovered game by game:
   Taiwanese and Japanese conventions.
 - A space on each side of a number set in Han text: `每 5 元得 1 分`.
 - Half-width solidus: `和/或`, not the full-width `和／或`.
-- `card → 卡` names a *type* of card (`目标卡`, `牛卡`). It does not touch the
+- `card → 卡` names a _type_ of card (`目标卡`, `牛卡`). It does not touch the
   fixed compounds built on `牌`: `牌库` (deck), `手牌` (hand), `抽牌堆` (draw
   pile), `弃牌堆` (discard pile). Those stay as they are.
 

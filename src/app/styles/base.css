@@ -1,7 +1,7 @@
 :root {
   --felt: #123d31;
   --felt-deep: #0d2c23;
-  --felt-line: rgba(232, 228, 214, 0.14);
+  --felt-line: rgb(232 228 214 / 14%);
   --board: #e9e4d6;
   --board-2: #ded8c6;
   --board-well: #cfc7b2;
@@ -13,17 +13,18 @@
   --brass-lit: #e7c963;
 
   /*
-   * PT Sans and PT Serif are loaded with the latin and cyrillic subsets only,
-   * so their unicode-range covers no Han at all — and neither do Arial or
+   * PT Sans and PT Serif are self-hosted from @fontsource (see src/main.tsx).
+   * Their subsets are latin and cyrillic, so their unicode-range covers no Han
+   * at all — and neither do Arial or
    * Georgia. Without the CJK families below, every Chinese glyph falls through
    * to the browser's generic default and the zh locale loses the typeface
    * pairing the rest of the site is built on.
    */
   --sans:
-    var(--font-pt-sans), Arial, Helvetica, "PingFang SC", "Hiragino Sans GB",
+    "PT Sans", Arial, Helvetica, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --serif:
-    var(--font-pt-serif), Georgia, "Times New Roman", "Songti SC", "SimSun",
+    "PT Serif", Georgia, "Times New Roman", "Songti SC", "SimSun",
     "Noto Serif SC", serif;
 }
 
@@ -40,6 +41,7 @@ body {
   min-height: 100%;
   color: var(--board);
   font-family: var(--sans);
+
   /*
    * Woven felt. The grain is an SVG feTurbulence, stitchTiles="stitch" gives
    * a seamless tile; on top of it two repeating 3 px grids stand in for the
@@ -49,17 +51,13 @@ body {
   background-image:
     radial-gradient(
       ellipse 120% 80% at 50% 0%,
-      rgba(255, 255, 255, 0.05),
+      rgb(255 255 255 / 5%),
       transparent 70%
     ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.07) 0 1px,
-      transparent 1px 3px
-    ),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 7%) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.04) 0 1px,
+      rgb(255 255 255 / 4%) 0 1px,
       transparent 1px 3px
     ),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");

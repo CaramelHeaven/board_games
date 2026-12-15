@@ -1,13 +1,11 @@
-"use client";
-
-import { useState } from "react";
+import { useState } from "preact/hooks";
 import { GameCard } from "@/components/GameCard";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ScoringPanel } from "@/components/ScoringPanel";
 import { games, type Game } from "@/data/games";
 import { useLocale } from "@/i18n/LocaleProvider";
 
-export default function Home() {
+export function App() {
   const { ut } = useLocale();
   const [aboutOpen, setAboutOpen] = useState(true);
   // A game is always selected: the catalogue is a non-empty const tuple, and

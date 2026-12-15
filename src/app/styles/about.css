@@ -3,7 +3,7 @@
 .about-section {
   border-radius: 0.5rem;
   overflow: hidden;
-  background: rgba(13, 44, 35, 0.55);
+  background: rgb(13 44 35 / 55%);
   box-shadow: inset 0 0 0 1px var(--felt-line);
 }
 
@@ -36,7 +36,7 @@
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.65;
-  color: rgba(233, 228, 214, 0.82);
+  color: rgb(233 228 214 / 82%);
 }
 
 .about-body .about-contact {
@@ -46,7 +46,7 @@
 .about-contact a {
   color: var(--brass-lit);
   text-decoration: none;
-  border-bottom: 1px solid rgba(231, 201, 99, 0.4);
+  border-bottom: 1px solid rgb(231 201 99 / 40%);
 }
 
 .about-contact a:hover {

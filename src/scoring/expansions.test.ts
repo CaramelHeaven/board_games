@@ -57,8 +57,8 @@ afterEach(() => {
 
 describe("getSnapshot", () => {
   it("returns the very same object on repeated calls", async () => {
-    // This is the load-bearing one: useSyncExternalStore compares snapshots by
-    // reference, so a fresh array on every call means an endless re-render.
+    // This is the load-bearing one: the UI compares snapshots by reference,
+    // so a fresh array on every call re-renders and busts every memo.
     installStorage();
     const { getSnapshot } = await loadModule();
 

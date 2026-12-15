@@ -1,4 +1,3 @@
-import type { StaticImageData } from "next/image";
 import type { GameId } from "@/data/games";
 import type { Translated } from "@/i18n/types";
 import type { FieldIdOf } from "../registry";
@@ -15,9 +14,9 @@ export type FieldRule = {
    * Optional, because the rules text and the cropped art are added in
    * separate passes, and a field with no icon simply keeps its letter.
    */
-  icon?: StaticImageData;
+  icon?: ImageAsset;
   /** Illustrations from the rules, shown in the dialog. */
-  art?: StaticImageData[];
+  art?: ImageAsset[];
 };
 
 /*

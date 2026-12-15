@@ -89,8 +89,9 @@ export function format(
   template: string,
   values: Record<string, string | number>,
 ): string {
-  return Object.entries(values).reduce(
-    (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
-    template,
+  // One pass over the template: a substituted value is never itself expanded,
+  // so a label that happens to contain "{n}" is printed as written.
+  return template.replace(/\{(\w+)\}/g, (placeholder, key: string) =>
+    key in values ? String(values[key]) : placeholder,
   );
 }

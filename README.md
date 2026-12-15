@@ -60,45 +60,59 @@ a static bundle: all the scoring math runs in your browser.
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · plain CSS · no runtime
-dependencies beyond React.
+Vite 8 · Preact 11 · TypeScript (strict) · plain CSS. `preact` is the only
+runtime dependency.
 
-The whole app is one route (`/`) rendered as a client component, exported to
-static HTML via `output: "export"` and hosted on GitHub Pages.
+The whole app is one page. At build time it is prerendered to static HTML
+(`@preact/preset-vite`), so the catalogue and the first sheet are on screen
+before any script runs; the client then hydrates that markup. The page ships
+about **46 KB of JS gzipped** — it was 264 KB on Next.js + React.
 
 ## Getting started
 
 ```bash
-npm install
+npm install          # also installs the git hooks
 npm run dev
 ```
 
-Open **http://localhost:3000/board_games/** — not `/`. `next.config.ts` sets
-`basePath: "/board_games"` for GitHub Pages, and that applies in dev too.
+Open **http://localhost:5173/board_games/** — not `/`. `vite.config.ts` sets
+`base: "/board_games/"` for GitHub Pages, and that applies in dev too.
 
 Other scripts:
 
 ```bash
-npm run lint        # eslint
-npm run typecheck   # next typegen && tsc --noEmit
-npm test            # vitest run
-npm run build       # static export into out/
-npm run format      # prettier --write .
+npm run lint           # eslint (strict type-checked) + stylelint
+npm run typecheck      # tsc --noEmit
+npm test               # vitest: scoring core in node, components in happy-dom
+npm run test:coverage  # the same, with coverage thresholds enforced
+npm run test:e2e       # build, then Playwright + axe on desktop and mobile
+npm run knip           # unused files, exports and dependencies
+npm run build          # static, prerendered site into out/
+npm run preview        # serve out/ at http://localhost:4173/board_games/
+npm run format         # prettier --write .
+npm run check          # every gate above except e2e, in CI order
 ```
 
 CI runs lint → typecheck → test → build, and all four must pass to deploy.
-`next build` does **not** run eslint, so `npm run lint` is not optional.
+End-to-end tests are local only (`npx playwright install chromium` once).
 
-Requires Node 20+ (CI builds on 24).
+Git hooks (simple-git-hooks + lint-staged): **pre-commit** formats and lints
+the staged files, **pre-push** runs typecheck and the unit tests.
+`SKIP_SIMPLE_GIT_HOOKS=1` skips them in an emergency.
+
+Requires Node 24.
 
 ## Project structure
 
 ```
+index.html              the HTML shell; prerender fills #app
 src/
-  app/                  root layout, the single page
+  main.tsx              entry: hydrate() in the browser, prerender() at build
+  app/                  App.tsx, the single page
     styles/             one CSS file per section; globals.css only @imports them
   components/           GameCard, ScoringPanel, SheetRow, RuleToken,
-                        ExpansionChips, LocaleSwitcher, useScoreSheet
+                        ExpansionChips, LocaleSwitcher, useScoreSheet,
+                        useExternalStore
   data/games.ts         the game catalogue: id, names, BGG id, box art
   i18n/                 locale list, provider, UI strings
   scoring/
@@ -111,9 +125,12 @@ src/
     rules/<id>.ts       one file per game: rulebook text + icons per field
     rules/registry.ts
     integrity.test.ts   data invariants the types cannot state
+    all-games.test.ts   behaviour every game shares, for every expansion setup
   assets/
     games/              box art (200×200)
     rules/<id>/         component icons and illustrations (webp)
+e2e/                    Playwright specs against the production build
+types/assets.d.ts       image imports: { src, width, height }
 ```
 
 The split between `scoring/games/` (the math) and `scoring/rules/` (the wording
@@ -121,7 +138,7 @@ and the art) is deliberate: a game can be fully playable in the app before anyon
 gets around to dressing it with icons, and a field with no rule entry just falls
 back to showing its first letter.
 
-`src/scoring/` is plain data and pure functions — it never imports React and
+`src/scoring/` is plain data and pure functions — it never imports Preact and
 never imports from `components/`. That is what makes the math testable, and
 eslint enforces it.
 
@@ -145,17 +162,18 @@ terminology glossary, and what not to do).
 ## Deployment
 
 Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs
-`next build`, uploads `out/` as a Pages artifact and deploys it.
+`npm run build`, uploads `out/` as a Pages artifact and deploys it.
 
-Because the site lives in a subfolder, `next.config.ts` sets
-`basePath: "/board_games"`. That value is baked into the client bundle at build
-time — moving the site to a root domain means changing the config and rebuilding,
-not just flipping a switch in the GitHub UI.
+Because the site lives in a subfolder, `vite.config.ts` sets
+`base: "/board_games/"`. That value is baked into the bundle at build time —
+moving the site to a root domain means changing the config and rebuilding, not
+just flipping a switch in the GitHub UI.
 
 ## Known limitations
 
-- **Scores are not saved.** Reloading the page or switching games clears the
-  sheet. Only the language and the expansion toggles persist.
+- **Scores are not saved across reloads.** Switching games keeps each sheet in
+  memory, but a reload clears them. Only the language and the expansion toggles
+  persist.
 - **Player count is fixed** at each game's maximum; unused columns just stay
   empty.
 - **Russian is the source language** for the UI, but the rules text is translated

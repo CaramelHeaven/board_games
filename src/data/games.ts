@@ -1,4 +1,3 @@
-import type { StaticImageData } from "next/image";
 import type { Translated } from "@/i18n/types";
 import arnakImage from "@/assets/games/arnak.jpg";
 import castlesOfBurgundyImage from "@/assets/games/castles-of-burgundy.jpg";
@@ -23,7 +22,7 @@ type GameEntry = {
   id: string;
   name: Translated;
   bggId: number;
-  image: StaticImageData;
+  image: ImageAsset;
 };
 
 /*

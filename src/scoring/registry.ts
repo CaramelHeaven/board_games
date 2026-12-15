@@ -49,7 +49,7 @@ type ScoringOf<G extends GameId> = (typeof scoringByGameId)[G];
  * every definition is tested as a whole, and games without expansions collapse
  * the result to `never`.
  */
-export type ExpansionIdOf<G extends GameId> = G extends GameId
+type ExpansionIdOf<G extends GameId> = G extends GameId
   ? ScoringOf<G> extends { expansions: infer E }
     ? E extends readonly { id: infer I }[]
       ? I
@@ -95,7 +95,7 @@ type RefsOf<G extends GameId> = Extract<
   { countFieldIds: readonly string[] }
 >["countFieldIds"][number];
 
-type AssertEveryRefResolves<T extends { [K in GameId]: true }> = T;
+type AssertEveryRefResolves<T extends Record<GameId, true>> = T;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- checked by tsc, never read
 type _CrossFieldRefsResolve = AssertEveryRefResolves<{

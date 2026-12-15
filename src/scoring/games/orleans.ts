@@ -93,16 +93,11 @@ export const orleansScoring = {
   minPlayers: 2,
   maxPlayers: 4,
   fields: [
-    createMultiplyField(
-      "coins",
-      { ru: "Монеты", en: "Coins", zh: "钱币" },
-      1,
-      {
-        ru: "1 ПО за каждую монету",
-        en: "1 VP per coin",
-        zh: "每枚钱币得 1 分",
-      },
-    ),
+    createMultiplyField("coins", { ru: "Монеты", en: "Coins", zh: "钱币" }, 1, {
+      ru: "1 ПО за каждую монету",
+      en: "1 VP per coin",
+      zh: "每枚钱币得 1 分",
+    }),
     createMultiplyField(
       "brocade",
       { ru: "Парча", en: "Brocade", zh: "织锦" },
@@ -113,34 +108,26 @@ export const orleansScoring = {
         zh: "每个织锦得 5 分",
       },
     ),
-    createMultiplyField(
-      "wool",
-      { ru: "Шерсть", en: "Wool", zh: "羊毛" },
-      4,
-      { ru: "4 ПО за каждую шерсть", en: "4 VP per wool", zh: "每个羊毛得 4 分" },
-    ),
-    createMultiplyField(
-      "wine",
-      { ru: "Вино", en: "Wine", zh: "葡萄酒" },
-      3,
-      {
-        ru: "3 ПО за каждое вино",
-        en: "3 VP per wine",
-        zh: "每个葡萄酒得 3 分",
-      },
-    ),
-    createMultiplyField(
-      "cheese",
-      { ru: "Сыр", en: "Cheese", zh: "奶酪" },
-      2,
-      { ru: "2 ПО за каждый сыр", en: "2 VP per cheese", zh: "每个奶酪得 2 分" },
-    ),
-    createMultiplyField(
-      "grain",
-      { ru: "Зерно", en: "Grain", zh: "谷物" },
-      1,
-      { ru: "1 ПО за каждое зерно", en: "1 VP per grain", zh: "每个谷物得 1 分" },
-    ),
+    createMultiplyField("wool", { ru: "Шерсть", en: "Wool", zh: "羊毛" }, 4, {
+      ru: "4 ПО за каждую шерсть",
+      en: "4 VP per wool",
+      zh: "每个羊毛得 4 分",
+    }),
+    createMultiplyField("wine", { ru: "Вино", en: "Wine", zh: "葡萄酒" }, 3, {
+      ru: "3 ПО за каждое вино",
+      en: "3 VP per wine",
+      zh: "每个葡萄酒得 3 分",
+    }),
+    createMultiplyField("cheese", { ru: "Сыр", en: "Cheese", zh: "奶酪" }, 2, {
+      ru: "2 ПО за каждый сыр",
+      en: "2 VP per cheese",
+      zh: "每个奶酪得 2 分",
+    }),
+    createMultiplyField("grain", { ru: "Зерно", en: "Grain", zh: "谷物" }, 1, {
+      ru: "1 ПО за каждое зерно",
+      en: "1 VP per grain",
+      zh: "每个谷物得 1 分",
+    }),
     /*
      * Scores nothing on its own — it is the multiplier for the two rows below.
      * The Development Status starts at 1 and is read off the Development Track.

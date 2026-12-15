@@ -20,7 +20,7 @@ import type { FieldRule, GameFieldRules } from "./types";
  * token then falls back to its letter and the field's own hint. Requiring
  * every game to be present here would be a lie about the process.
  */
-export const rulesByGameId: { [K in GameId]?: GameFieldRules<K> } = {
+const rulesByGameId: { [K in GameId]?: GameFieldRules<K> } = {
   "gwt": gwtFieldRules,
   "gwt-argentina": gwtArgentinaFieldRules,
   "gwt-new-zealand": gwtNewZealandFieldRules,

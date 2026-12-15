@@ -1,6 +1,4 @@
-"use client";
-
-import { useRef, useState } from "react";
+import { useRef, useState } from "preact/hooks";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { SCORE_LABEL_PREFIX, type Locale } from "@/i18n/types";
 import type { FieldRule } from "@/scoring/rules/types";
@@ -43,7 +41,6 @@ export function RuleToken({ field, rule }: RuleTokenProps) {
 
   // The component art is shown only in the dialog header.
   const dialogFace = rule?.icon ? (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={rule.icon.src} alt="" className="token-art" />
   ) : (
     rowFace
@@ -65,6 +62,8 @@ export function RuleToken({ field, rule }: RuleTokenProps) {
         {rowFace}
       </button>
 
+      {/* Backdrop click is a mouse shortcut; the keyboard has Escape built in. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <dialog
         ref={dialogRef}
         className="rule-dialog"
@@ -95,7 +94,6 @@ export function RuleToken({ field, rule }: RuleTokenProps) {
             <p className="rule-dialog-text">{text}</p>
             {artMounted &&
               rule?.art?.map((art, index) => (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={index}
                   src={art.src}

@@ -41,16 +41,17 @@
   overflow: hidden;
   border-radius: 0.25rem;
   background: var(--felt-deep);
+
   /* a thin dark rim separates the covers where they overlap each other */
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.4),
-    0 4px 10px rgba(0, 0, 0, 0.5);
+    0 0 0 1px rgb(0 0 0 / 40%),
+    0 4px 10px rgb(0 0 0 / 50%);
 }
 
 .game-card-selected .game-card-frame {
   box-shadow:
     0 0 0 2px var(--brass),
-    0 10px 20px rgba(0, 0, 0, 0.55);
+    0 10px 20px rgb(0 0 0 / 55%);
 }
 
 .game-card-image {

@@ -1,6 +1,4 @@
-"use client";
-
-import type { CSSProperties } from "react";
+import type { CSSProperties } from "preact";
 import { ExpansionChips } from "@/components/ExpansionChips";
 import { SheetRow } from "@/components/SheetRow";
 import { useScoreSheet } from "@/components/useScoreSheet";
@@ -30,6 +28,7 @@ export function ScoringPanel({ game }: ScoringPanelProps) {
     winners,
     updateValue,
   } = useScoreSheet(game);
+  const [leader, ...tiedWith] = winners;
 
   return (
     <section className="sheet">
@@ -43,10 +42,7 @@ export function ScoringPanel({ game }: ScoringPanelProps) {
         />
       )}
 
-      <div
-        className="sheet-paper"
-        style={{ "--player-cols": playerCount } as CSSProperties}
-      >
+      <div className="sheet-paper" style={{ "--player-cols": playerCount }}>
         <div className="sheet-head">
           <span className="sheet-gutter" aria-hidden="true" />
           <span className="sheet-label sheet-label-head">
@@ -102,10 +98,10 @@ export function ScoringPanel({ game }: ScoringPanelProps) {
         </div>
       </div>
 
-      {winners.length > 0 && (
-        <p className="sheet-result">
-          {winners.length === 1
-            ? ut("leader", { n: winners[0] })
+      {leader !== undefined && (
+        <p className="sheet-result" role="status">
+          {tiedWith.length === 0
+            ? ut("leader", { n: leader })
             : ut("tie", { list: winners.join(", ") })}
         </p>
       )}

@@ -1,6 +1,6 @@
 /* ---------- phone ---------- */
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .site-topbar {
     padding: 0 0.5rem 0.85rem;
   }

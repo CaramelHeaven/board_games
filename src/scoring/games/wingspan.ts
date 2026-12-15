@@ -86,16 +86,11 @@ export const wingspanScoring = {
       en: "VP from end-of-round goals",
       zh: "回合目标得分",
     }),
-    createMultiplyField(
-      "eggs",
-      { ru: "Яйца", en: "Eggs", zh: "鸟蛋" },
-      1,
-      {
-        ru: "1 ПО за каждое яйцо на картах",
-        en: "1 VP per egg on your cards",
-        zh: "卡上每颗鸟蛋得 1 分",
-      },
-    ),
+    createMultiplyField("eggs", { ru: "Яйца", en: "Eggs", zh: "鸟蛋" }, 1, {
+      ru: "1 ПО за каждое яйцо на картах",
+      en: "1 VP per egg on your cards",
+      zh: "卡上每颗鸟蛋得 1 分",
+    }),
     createMultiplyField(
       "food",
       {

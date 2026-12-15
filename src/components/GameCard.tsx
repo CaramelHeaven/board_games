@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Game } from "@/data/games";
 import { useLocale } from "@/i18n/LocaleProvider";
 
@@ -45,13 +43,12 @@ export function GameCard({ game, index, selected, onSelect }: GameCardProps) {
     <button
       type="button"
       className={`game-card${selected ? " game-card-selected" : ""}`}
-      style={{ "--tilt": tilt(game.id, index) } as CSSProperties}
+      style={{ "--tilt": tilt(game.id, index) }}
       aria-label={name}
       aria-pressed={selected}
       onClick={() => onSelect(game)}
     >
       <div className="game-card-frame">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imageRef}
           src={game.image.src}

@@ -81,26 +81,21 @@ describe("Oceania nectar — qualifying for a place at all", () => {
 
 describe("Oceania nectar — all three habitats", () => {
   it("scores each habitat on its own and sums them", () => {
-    const players: PlayerScores[] = [
-      {
-        oceaniaNectarForest: "5",
-        oceaniaNectarGrassland: "1",
-        oceaniaNectarWetland: "2",
-      },
-      {
-        oceaniaNectarForest: "2",
-        oceaniaNectarGrassland: "3",
-        oceaniaNectarWetland: "2",
-      },
-    ];
+    const first: PlayerScores = {
+      oceaniaNectarForest: "5",
+      oceaniaNectarGrassland: "1",
+      oceaniaNectarWetland: "2",
+    };
+    const second: PlayerScores = {
+      oceaniaNectarForest: "2",
+      oceaniaNectarGrassland: "3",
+      oceaniaNectarWetland: "2",
+    };
+    const players = [first, second];
 
     // First player: 5 in the forest, 2 in the grassland, and the wetland is a
     // tie for the most — (5 + 2) / 2 = 3 each.
-    expect(calculatePlayerTotal(nectarFields, players[0], players)).toBe(
-      5 + 2 + 3,
-    );
-    expect(calculatePlayerTotal(nectarFields, players[1], players)).toBe(
-      2 + 5 + 3,
-    );
+    expect(calculatePlayerTotal(nectarFields, first, players)).toBe(5 + 2 + 3);
+    expect(calculatePlayerTotal(nectarFields, second, players)).toBe(2 + 5 + 3);
   });
 });
